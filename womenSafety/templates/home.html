@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Live Video Feed</title>
+</head>
+<body>
+
+    <img id="videoStream" width="640" height="480" />
+
+<script>
+    const ws = new WebSocket("ws://localhost:8000/ws/video_feed/");
+    const video = document.getElementById("videoStream");
+
+    ws.onmessage = function(event) {
+        video.src = 'data:image/jpeg;base64,' + event.data;
+    };
+
+    ws.onclose = function() {
+        console.log("WebSocket closed.");
+    };
+</script>
+
+<!--
+    <img id="videoStream" width="640" height="480" />
+
+<script>
+    const ws = new WebSocket("ws://localhost:8000/ws/video_feed/");
+    const video = document.getElementById("videoStream");
+
+    ws.onmessage = function(event) {
+        video.src = 'data:image/jpeg;base64,' + event.data;
+    };
+
+    ws.onclose = function() {
+        console.log("WebSocket closed.");
+    };
+</script> -->
+
+</body>
+</html>

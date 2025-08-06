@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Live Gender Detection Feed</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #f0f0f0;
+            padding-top: 20px;
+        }
+        img {
+            border: 4px solid #333;
+            border-radius: 8px;
+        }
+        #stats {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Live Gender Detection Feed</h1>
+
+    <img id="videoStream" width="640" height="480" />
+
+    <div id="stats">
+        Males: 0 | Females: 0
+    </div>
+
+    <script>
+        const ws = new WebSocket("ws://localhost:8000/ws/video_feed/");
+        const video = document.getElementById("videoStream");
+        const stats = document.getElementById("stats");
+
+        ws.onmessage = function(event) {
+            try {
+                const data = JSON.parse(event.data); // receiving JSON from backend
+                video.src = 'data:image/jpeg;base64,' + data.frame;
+
+                // Update gender stats
+                const male = data.gender_stats?.male || 0;
+                const female = data.gender_stats?.female || 0;
+                stats.innerText = `Males: ${male} | Females: ${female}`;
+            } catch (err) {
+                // If backend sends only base64 string (older version), fallback
+                video.src = 'data:image/jpeg;base64,' + event.data;
+            }
+        };
+
+        ws.onclose = function() {
+            console.log("WebSocket closed.");
+        };
+    </script>
+
+</body>
+</html>
